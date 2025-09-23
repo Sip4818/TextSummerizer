@@ -1,6 +1,8 @@
 from src.TextSummerizer.constants import CONFIG_FILE_PATH,PARAMS_FILE_PATH
 from src.TextSummerizer.utils.common import read_yaml,create_directories
 from src.TextSummerizer.entity import DataIngestionConfig
+from src.TextSummerizer.entity import DataTransformationConfig
+from src.TextSummerizer.entity import ModelTrainerConfig
 
 
 
@@ -24,3 +26,36 @@ class ConfigurationManager:
 
         )
         return data_ingestion_config
+    def get_data_transformation_config(self)->DataTransformationConfig:
+        config=self.config.data_transformation
+        create_directories([config.root_dir])
+
+        data_transformation_config=DataTransformationConfig(
+            root_dir=config.root_dir,
+            data_path=config.data_path,
+            tokenizer_name=config.tokenizer_name
+        )
+        return data_transformation_config
+    
+    def get_model_trainer_config(self) -> ModelTrainerConfig:
+        config=self.config.model_trainer
+        params=self.params.TrainingArguments
+
+        create_directories([config.root_dir])
+
+        model_trainer_config=ModelTrainerConfig(
+            root_dir=config.root_dir,
+            data_path=config.data_path,
+            model_ckpt = config.model_ckpt,
+            num_train_epochs = params.num_train_epochs,
+            warmup_steps = params.warmup_steps,
+            per_device_train_batch_size = params.per_device_train_batch_size,
+            weight_decay = params.weight_decay,
+            logging_steps = params.logging_steps,
+            evaluation_strategy = params.evaluation_strategy,
+            eval_steps = params.evaluation_strategy,
+            save_steps = params.save_steps,
+            gradient_accumulation_steps = params.gradient_accumulation_steps
+        )
+        return model_trainer_config
+
